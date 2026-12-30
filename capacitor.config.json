@@ -1,0 +1,11 @@
+{
+  "appId": "com.globalbusiness.app",
+  "appName": "GLOBAL BUSINESS",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
