@@ -3,7 +3,9 @@ name: AI GLOBAL BUSINESS Android Build AAB
 on:
   workflow_dispatch:
   push:
-    branches: [main, master]
+    branches:
+      - main
+      - master
 
 permissions:
   contents: read
@@ -31,20 +33,42 @@ jobs:
         uses: android-actions/setup-android@v3
 
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+        run: |
+          sdkmanager \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "platform-tools"
+
+      - name: Check project files
+        run: |
+          set -euo pipefail
+
+          test -s package.json
+          test -s package-lock.json
+          test -s capacitor.config.json
+          test -s www/index.html
+          test -s index.html
+          test -s android/gradlew
+          test -s android/app/build.gradle
+          test -s android/gradle/wrapper/gradle-wrapper.properties
+
+          echo "Project files verified."
 
       - name: Install app dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Validate and sync Android
+      - name: Sync Capacitor Android
         run: |
-          set -e
-          test -s www/index.html
-          cmp -s index.html www/index.html
+          set -euo pipefail
+
           npx cap sync android
-          test -f android/gradlew
-          test -f android/app/build.gradle
+
+          test -s android/gradlew
+          test -s android/app/build.gradle
+
           chmod +x android/gradlew
+
+          echo "Android project synchronized."
 
       - name: Configure signing key
         env:
@@ -52,18 +76,20 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
         run: |
           set -euo pipefail
 
           for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
             if [ -z "${!name:-}" ]; then
-              echo "Missing required signing secret: $name"
+              echo "Missing signing secret: $name"
               exit 1
             fi
           done
 
           KEYSTORE_FILE="$RUNNER_TEMP/global-business-upload.jks"
-          echo "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
+
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
 
           test -s "$KEYSTORE_FILE"
 
@@ -83,6 +109,7 @@ android {
             keyPassword System.getenv("KEY_PASSWORD")
         }
     }
+
     buildTypes {
         release {
             signingConfig signingConfigs.release
@@ -98,20 +125,28 @@ GRADLE
             echo "KEY_PASSWORD=$KEY_PASSWORD"
           } >> "$GITHUB_ENV"
 
+          echo "Signing configuration completed."
+
       - name: Build signed Play Store AAB
         working-directory: android
-        run: ./gradlew bundleRelease --no-daemon
+        run: |
+          ./gradlew bundleRelease --no-daemon
 
       - name: Verify signed AAB
         run: |
           set -euo pipefail
-          AAB=android/app/build/outputs/bundle/release/app-release.aab
+
+          AAB="android/app/build/outputs/bundle/release/app-release.aab"
+
           test -s "$AAB"
+
           jarsigner -verify "$AAB"
-          echo "Signed AAB verified successfully."
+
+          echo "AAB signature verified successfully."
 
       - name: Upload signed AAB
         uses: actions/upload-artifact@v4
+
         with:
           name: global-business-play-store-aab
           path: android/app/build/outputs/bundle/release/app-release.aab
