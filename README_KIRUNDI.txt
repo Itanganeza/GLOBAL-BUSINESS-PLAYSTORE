@@ -22,11 +22,12 @@ IBIRIMWO
 
 3) GUSHIRA ACTIONS SECRETS (BIRAKENEWE KUGIRA AAB ISINYWE)
 Muri GitHub repository: Settings > Secrets and variables > Actions > New repository secret.
-Kora secrets zine zifise aya mazina nyayo:
+Kora izi secrets zitatu zisabwa zifise aya mazina nyayo:
 - ANDROID_KEYSTORE_BASE64
 - ANDROID_KEYSTORE_PASSWORD
 - ANDROID_KEY_ALIAS
-- ANDROID_KEY_PASSWORD
+
+Niba password y'private key itandukanye na password ya keystore, wongereko secret ANDROID_KEY_PASSWORD. Niba zihuye, iyo secret ntikenewe.
 
 Koresha values ziri muri dosiye zawe bwite ANDROID_KEYSTORE_BASE64.txt na GLOBAL_BUSINESS_SIGNING_CREDENTIALS.txt. Ntuzishire muri repository, ntuzisangize abandi, kandi ntuzandike passwords muri chat.
 

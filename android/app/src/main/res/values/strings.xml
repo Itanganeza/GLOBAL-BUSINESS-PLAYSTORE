@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">GLOBAL BUSINESS</string>
-    <string name="title_activity_main">GLOBAL BUSINESS</string>
+    <string name="app_name">AI GLOBAL BUSINESS</string>
+    <string name="title_activity_main">AI GLOBAL BUSINESS</string>
     <string name="package_name">com.globalbusiness.app</string>
     <string name="custom_url_scheme">com.globalbusiness.app</string>
 </resources>
