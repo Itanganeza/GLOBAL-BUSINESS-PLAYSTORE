@@ -87,8 +87,8 @@ jobs:
           fi
 
           if [ -z "$KEY_PASSWORD" ]; then
-            KEY_PASSWORD="$KEYSTORE_PASSWORD"
-            echo "::notice::ANDROID_KEY_PASSWORD is unset; using the keystore password for the key."
+            echo "::error::Required repository secret ANDROID_KEY_PASSWORD is missing for the configured upload key."
+            exit 1
           fi
           echo "::add-mask::$KEY_PASSWORD"
 
@@ -104,12 +104,15 @@ jobs:
             -storepass "$KEYSTORE_PASSWORD" \
             -alias "$KEY_ALIAS" >/dev/null
 
-          keytool -certreq \
+          if ! keytool -certreq \
             -keystore "$KEYSTORE_FILE" \
             -storepass "$KEYSTORE_PASSWORD" \
             -keypass "$KEY_PASSWORD" \
             -alias "$KEY_ALIAS" \
-            -file "$RUNNER_TEMP/global-business-upload-check.csr" >/dev/null
+            -file "$RUNNER_TEMP/global-business-upload-check.csr" >/dev/null 2>&1; then
+            echo "::error::ANDROID_KEY_PASSWORD did not unlock the configured alias; verify it is the existing upload key password."
+            exit 1
+          fi
           rm -f "$RUNNER_TEMP/global-business-upload-check.csr"
 
           {
